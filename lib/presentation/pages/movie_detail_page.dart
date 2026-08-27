@@ -6,8 +6,8 @@ import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/entities/movie_detail.dart';
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
 
 class MovieDetailPage extends StatefulWidget {
   static const routeName = '/detail';
@@ -34,8 +34,9 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Consumer<MovieDetailNotifier>(
-        builder: (context, provider, child) {
+      body: BlocBuilder<MovieDetailNotifier, int>(
+        builder: (context, _) {
+          final provider = context.read<MovieDetailNotifier>();
           if (provider.movieState == RequestState.loading) {
             return Center(child: CircularProgressIndicator());
           } else if (provider.movieState == RequestState.loaded) {
@@ -103,24 +104,20 @@ class DetailContent extends StatelessWidget {
                             ElevatedButton(
                               onPressed: () async {
                                 if (!isAddedWatchlist) {
-                                  await Provider.of<MovieDetailNotifier>(
-                                    context,
-                                    listen: false,
-                                  ).addWatchlist(movie);
+                                  await context
+                                      .read<MovieDetailNotifier>()
+                                      .addWatchlist(movie);
                                 } else {
-                                  await Provider.of<MovieDetailNotifier>(
-                                    context,
-                                    listen: false,
-                                  ).removeFromWatchlist(movie);
+                                  await context
+                                      .read<MovieDetailNotifier>()
+                                      .removeFromWatchlist(movie);
                                 }
 
                                 if (!context.mounted) return;
 
-                                final message =
-                                    Provider.of<MovieDetailNotifier>(
-                                      context,
-                                      listen: false,
-                                    ).watchlistMessage;
+                                final message = context
+                                    .read<MovieDetailNotifier>()
+                                    .watchlistMessage;
 
                                 if (message ==
                                         MovieDetailNotifier
@@ -171,8 +168,10 @@ class DetailContent extends StatelessWidget {
                             Text(movie.overview),
                             SizedBox(height: 16),
                             Text('Recommendations', style: heading6),
-                            Consumer<MovieDetailNotifier>(
-                              builder: (context, data, child) {
+                            BlocBuilder<MovieDetailNotifier, int>(
+                              builder: (context, _) {
+                                final data = context
+                                    .read<MovieDetailNotifier>();
                                 if (data.recommendationState ==
                                     RequestState.loading) {
                                   return Center(

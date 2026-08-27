@@ -215,14 +215,14 @@ void main() {
   test('search notifier handles empty, success, and failure states', () async {
     final notifier = TVSeriesSearchNotifier(SearchTVSeries(repository));
     await notifier.fetchTVSeriesSearch('  ');
-    expect(notifier.state, RequestState.empty);
+    expect(notifier.requestState, RequestState.empty);
     await notifier.fetchTVSeriesSearch('Series');
-    expect(notifier.state, RequestState.loaded);
+    expect(notifier.requestState, RequestState.loaded);
     expect(notifier.searchResult, [item]);
 
     repository.failure = ServerFailure('failed');
     await notifier.fetchTVSeriesSearch('Series');
-    expect(notifier.state, RequestState.error);
+    expect(notifier.requestState, RequestState.error);
   });
 
   test('watchlist notifier handles success and failure', () async {
@@ -230,12 +230,12 @@ void main() {
       GetWatchlistTVSeries(repository),
     );
     await notifier.fetchWatchlistTVSeries();
-    expect(notifier.state, RequestState.loaded);
+    expect(notifier.requestState, RequestState.loaded);
     expect(notifier.watchlist, [item]);
 
     repository.failure = ServerFailure('failed');
     await notifier.fetchWatchlistTVSeries();
-    expect(notifier.state, RequestState.error);
+    expect(notifier.requestState, RequestState.error);
     expect(notifier.message, 'failed');
   });
 }

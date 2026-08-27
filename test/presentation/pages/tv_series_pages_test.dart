@@ -13,8 +13,8 @@ import 'package:ditonton/presentation/pages/tv_series_search_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_series_page.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 
 const uiItem = TVSeries(
   id: 1,
@@ -130,16 +130,16 @@ class UiRepository implements TVSeriesRepository {
 
 Widget testApp(Widget home, {UiRepository? repository}) {
   final dataSource = repository ?? UiRepository();
-  return MultiProvider(
+  return MultiBlocProvider(
     providers: [
-      ChangeNotifierProvider(
+      BlocProvider(
         create: (_) => TVSeriesListNotifier(
           getOnAirTVSeries: GetOnAirTVSeries(dataSource),
           getPopularTVSeries: GetPopularTVSeries(dataSource),
           getTopRatedTVSeries: GetTopRatedTVSeries(dataSource),
         ),
       ),
-      ChangeNotifierProvider(
+      BlocProvider(
         create: (_) => TVSeriesDetailNotifier(
           getDetail: GetTVSeriesDetail(dataSource),
           getRecommendations: GetTVSeriesRecommendations(dataSource),
@@ -149,10 +149,10 @@ Widget testApp(Widget home, {UiRepository? repository}) {
           removeWatchlist: RemoveTVSeriesWatchlist(dataSource),
         ),
       ),
-      ChangeNotifierProvider(
+      BlocProvider(
         create: (_) => TVSeriesSearchNotifier(SearchTVSeries(dataSource)),
       ),
-      ChangeNotifierProvider(
+      BlocProvider(
         create: (_) =>
             WatchlistTVSeriesNotifier(GetWatchlistTVSeries(dataSource)),
       ),

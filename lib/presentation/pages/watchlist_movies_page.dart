@@ -3,7 +3,7 @@ import 'package:ditonton/common/utils.dart';
 import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WatchlistMoviesPage extends StatefulWidget {
   static const routeName = '/watchlist-movie';
@@ -33,10 +33,7 @@ class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
 
   @override
   void didPopNext() {
-    Provider.of<WatchlistMovieNotifier>(
-      context,
-      listen: false,
-    ).fetchWatchlistMovies();
+    context.read<WatchlistMovieNotifier>().fetchWatchlistMovies();
   }
 
   @override
@@ -45,8 +42,9 @@ class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
       appBar: AppBar(title: Text('Watchlist')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<WatchlistMovieNotifier>(
-          builder: (context, data, child) {
+        child: BlocBuilder<WatchlistMovieNotifier, int>(
+          builder: (context, _) {
+            final data = context.read<WatchlistMovieNotifier>();
             if (data.watchlistState == RequestState.loading) {
               return Center(child: CircularProgressIndicator());
             } else if (data.watchlistState == RequestState.loaded) {

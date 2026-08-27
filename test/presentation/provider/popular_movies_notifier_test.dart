@@ -51,7 +51,7 @@ void main() {
     // act
     notifier.fetchPopularMovies();
     // assert
-    expect(notifier.state, RequestState.loading);
+    expect(notifier.requestState, RequestState.loading);
     expect(listenerCallCount, 1);
   });
 
@@ -63,7 +63,7 @@ void main() {
     // act
     await notifier.fetchPopularMovies();
     // assert
-    expect(notifier.state, RequestState.loaded);
+    expect(notifier.requestState, RequestState.loaded);
     expect(notifier.movies, tMovieList);
     expect(listenerCallCount, 2);
   });
@@ -76,7 +76,7 @@ void main() {
     // act
     await notifier.fetchPopularMovies();
     // assert
-    expect(notifier.state, RequestState.error);
+    expect(notifier.requestState, RequestState.error);
     expect(notifier.message, 'Server Failure');
     expect(listenerCallCount, 2);
   });

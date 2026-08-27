@@ -2,7 +2,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TVSeriesSearchPage extends StatelessWidget {
   const TVSeriesSearchPage({super.key});
@@ -29,15 +29,16 @@ class TVSeriesSearchPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: Consumer<TVSeriesSearchNotifier>(
-              builder: (_, data, __) {
-                if (data.state == RequestState.loading) {
+            child: BlocBuilder<TVSeriesSearchNotifier, int>(
+              builder: (context, _) {
+                final data = context.read<TVSeriesSearchNotifier>();
+                if (data.requestState == RequestState.loading) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                if (data.state == RequestState.error) {
+                if (data.requestState == RequestState.error) {
                   return Center(child: Text(data.message));
                 }
-                if (data.state == RequestState.empty) {
+                if (data.requestState == RequestState.empty) {
                   return const Center(child: Text('Enter a title to search.'));
                 }
                 if (data.searchResult.isEmpty) {

@@ -6,10 +6,10 @@ import 'package:ditonton/domain/usecases/get_movie_recommendations.dart';
 import 'package:ditonton/domain/usecases/get_watchlist_status.dart';
 import 'package:ditonton/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton/domain/usecases/save_watchlist.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class MovieDetailNotifier extends ChangeNotifier {
+class MovieDetailNotifier extends Cubit<int> with ListenerCompatCubit {
   static const watchlistAddSuccessMessage = 'Added to Watchlist';
   static const watchlistRemoveSuccessMessage = 'Removed from Watchlist';
 
@@ -25,7 +25,7 @@ class MovieDetailNotifier extends ChangeNotifier {
     required this.getWatchListStatus,
     required this.saveWatchlist,
     required this.removeWatchlist,
-  });
+  }) : super(0);
 
   late MovieDetail _movie;
   MovieDetail get movie => _movie;
@@ -47,19 +47,19 @@ class MovieDetailNotifier extends ChangeNotifier {
 
   Future<void> fetchMovieDetail(int id) async {
     _movieState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
     final detailResult = await getMovieDetail.execute(id);
     final recommendationResult = await getMovieRecommendations.execute(id);
     detailResult.fold(
       (failure) {
         _movieState = RequestState.error;
         _message = failure.message;
-        notifyListeners();
+        emit(state + 1);
       },
       (movie) {
         _recommendationState = RequestState.loading;
         _movie = movie;
-        notifyListeners();
+        emit(state + 1);
         recommendationResult.fold(
           (failure) {
             _recommendationState = RequestState.error;
@@ -71,7 +71,7 @@ class MovieDetailNotifier extends ChangeNotifier {
           },
         );
         _movieState = RequestState.loaded;
-        notifyListeners();
+        emit(state + 1);
       },
     );
   }
@@ -112,6 +112,6 @@ class MovieDetailNotifier extends ChangeNotifier {
   Future<void> loadWatchlistStatus(int id) async {
     final result = await getWatchListStatus.execute(id);
     _isAddedtoWatchlist = result;
-    notifyListeners();
+    emit(state + 1);
   }
 }

@@ -3,14 +3,15 @@ import 'package:ditonton/domain/entities/tv_season.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/entities/tv_series_detail.dart';
 import 'package:ditonton/domain/usecases/tv_series_usecases.dart';
-import 'package:flutter/foundation.dart';
+import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class TVSeriesListNotifier extends ChangeNotifier {
+class TVSeriesListNotifier extends Cubit<int> with ListenerCompatCubit {
   TVSeriesListNotifier({
     required this.getOnAirTVSeries,
     required this.getPopularTVSeries,
     required this.getTopRatedTVSeries,
-  });
+  }) : super(0);
 
   final GetOnAirTVSeries getOnAirTVSeries;
   final GetPopularTVSeries getPopularTVSeries;
@@ -26,7 +27,7 @@ class TVSeriesListNotifier extends ChangeNotifier {
 
   Future<void> fetchOnAirTVSeries() async {
     onAirState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
     final result = await getOnAirTVSeries.execute();
     result.fold(
       (failure) {
@@ -38,12 +39,12 @@ class TVSeriesListNotifier extends ChangeNotifier {
         onAirState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 
   Future<void> fetchPopularTVSeries() async {
     popularState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
     final result = await getPopularTVSeries.execute();
     result.fold(
       (failure) {
@@ -55,12 +56,12 @@ class TVSeriesListNotifier extends ChangeNotifier {
         popularState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 
   Future<void> fetchTopRatedTVSeries() async {
     topRatedState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
     final result = await getTopRatedTVSeries.execute();
     result.fold(
       (failure) {
@@ -72,11 +73,11 @@ class TVSeriesListNotifier extends ChangeNotifier {
         topRatedState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 }
 
-class TVSeriesDetailNotifier extends ChangeNotifier {
+class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
   TVSeriesDetailNotifier({
     required this.getDetail,
     required this.getRecommendations,
@@ -84,7 +85,7 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
     required this.getWatchlistStatus,
     required this.saveWatchlist,
     required this.removeWatchlist,
-  });
+  }) : super(0);
 
   static const watchlistAddSuccessMessage = 'Added to Watchlist';
   static const watchlistRemoveSuccessMessage = 'Removed from Watchlist';
@@ -109,7 +110,7 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
   Future<void> fetchTVSeriesDetail(int id) async {
     detailState = RequestState.loading;
     recommendationState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
 
     final detailResult = await getDetail.execute(id);
     final recommendationResult = await getRecommendations.execute(id);
@@ -134,7 +135,7 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
         recommendationState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
 
     final seasons = tvSeries?.seasons.where(
       (season) => season.seasonNumber > 0,
@@ -146,7 +147,7 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
 
   Future<void> fetchSeason(int tvSeriesId, int seasonNumber) async {
     seasonState = RequestState.loading;
-    notifyListeners();
+    emit(state + 1);
     final result = await getSeasonDetail.execute(tvSeriesId, seasonNumber);
     result.fold(
       (failure) {
@@ -158,12 +159,12 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
         seasonState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 
   Future<void> loadWatchlistStatus(int id) async {
     isAddedToWatchlist = await getWatchlistStatus.execute(id);
-    notifyListeners();
+    emit(state + 1);
   }
 
   Future<void> addWatchlist(TVSeriesDetail item) async {
@@ -185,60 +186,60 @@ class TVSeriesDetailNotifier extends ChangeNotifier {
   }
 }
 
-class TVSeriesSearchNotifier extends ChangeNotifier {
-  TVSeriesSearchNotifier(this.searchTVSeries);
+class TVSeriesSearchNotifier extends Cubit<int> with ListenerCompatCubit {
+  TVSeriesSearchNotifier(this.searchTVSeries) : super(0);
   final SearchTVSeries searchTVSeries;
 
-  RequestState state = RequestState.empty;
+  RequestState requestState = RequestState.empty;
   List<TVSeries> searchResult = const [];
   String message = '';
 
   Future<void> fetchTVSeriesSearch(String query) async {
     if (query.trim().isEmpty) {
       searchResult = const [];
-      state = RequestState.empty;
-      notifyListeners();
+      requestState = RequestState.empty;
+      emit(state + 1);
       return;
     }
-    state = RequestState.loading;
-    notifyListeners();
+    requestState = RequestState.loading;
+    emit(state + 1);
     final result = await searchTVSeries.execute(query.trim());
     result.fold(
       (failure) {
         message = failure.message;
-        state = RequestState.error;
+        requestState = RequestState.error;
       },
       (items) {
         searchResult = items;
-        state = RequestState.loaded;
+        requestState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 }
 
-class WatchlistTVSeriesNotifier extends ChangeNotifier {
-  WatchlistTVSeriesNotifier(this.getWatchlistTVSeries);
+class WatchlistTVSeriesNotifier extends Cubit<int> with ListenerCompatCubit {
+  WatchlistTVSeriesNotifier(this.getWatchlistTVSeries) : super(0);
   final GetWatchlistTVSeries getWatchlistTVSeries;
 
-  RequestState state = RequestState.empty;
+  RequestState requestState = RequestState.empty;
   List<TVSeries> watchlist = const [];
   String message = '';
 
   Future<void> fetchWatchlistTVSeries() async {
-    state = RequestState.loading;
-    notifyListeners();
+    requestState = RequestState.loading;
+    emit(state + 1);
     final result = await getWatchlistTVSeries.execute();
     result.fold(
       (failure) {
         message = failure.message;
-        state = RequestState.error;
+        requestState = RequestState.error;
       },
       (items) {
         watchlist = items;
-        state = RequestState.loaded;
+        requestState = RequestState.loaded;
       },
     );
-    notifyListeners();
+    emit(state + 1);
   }
 }

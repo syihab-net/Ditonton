@@ -9,7 +9,7 @@ import 'package:ditonton/presentation/pages/watchlist_tv_series_page.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeTVSeriesPage extends StatefulWidget {
   const HomeTVSeriesPage({super.key});
@@ -46,45 +46,50 @@ class _HomeTVSeriesPageState extends State<HomeTVSeriesPage> {
         ),
       ],
     ),
-    body: Consumer<TVSeriesListNotifier>(
-      builder: (_, data, __) => RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            data.fetchOnAirTVSeries(),
-            data.fetchPopularTVSeries(),
-            data.fetchTopRatedTVSeries(),
-          ]);
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(12),
-          children: [
-            _TvSection(
-              title: 'On The Air',
-              state: data.onAirState,
-              items: data.onAir,
-              message: data.message,
-              onMore: () =>
-                  Navigator.pushNamed(context, TVSeriesListPage.onAirRoute),
-            ),
-            _TvSection(
-              title: 'Popular',
-              state: data.popularState,
-              items: data.popular,
-              message: data.message,
-              onMore: () =>
-                  Navigator.pushNamed(context, TVSeriesListPage.popularRoute),
-            ),
-            _TvSection(
-              title: 'Top Rated',
-              state: data.topRatedState,
-              items: data.topRated,
-              message: data.message,
-              onMore: () =>
-                  Navigator.pushNamed(context, TVSeriesListPage.topRatedRoute),
-            ),
-          ],
-        ),
-      ),
+    body: BlocBuilder<TVSeriesListNotifier, int>(
+      builder: (context, _) {
+        final data = context.read<TVSeriesListNotifier>();
+        return RefreshIndicator(
+          onRefresh: () async {
+            await Future.wait([
+              data.fetchOnAirTVSeries(),
+              data.fetchPopularTVSeries(),
+              data.fetchTopRatedTVSeries(),
+            ]);
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(12),
+            children: [
+              _TvSection(
+                title: 'On The Air',
+                state: data.onAirState,
+                items: data.onAir,
+                message: data.message,
+                onMore: () =>
+                    Navigator.pushNamed(context, TVSeriesListPage.onAirRoute),
+              ),
+              _TvSection(
+                title: 'Popular',
+                state: data.popularState,
+                items: data.popular,
+                message: data.message,
+                onMore: () =>
+                    Navigator.pushNamed(context, TVSeriesListPage.popularRoute),
+              ),
+              _TvSection(
+                title: 'Top Rated',
+                state: data.topRatedState,
+                items: data.topRated,
+                message: data.message,
+                onMore: () => Navigator.pushNamed(
+                  context,
+                  TVSeriesListPage.topRatedRoute,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     ),
   );
 }

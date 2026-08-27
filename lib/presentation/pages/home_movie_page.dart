@@ -12,7 +12,7 @@ import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_series_page.dart';
 import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeMoviePage extends StatefulWidget {
   const HomeMoviePage({super.key});
@@ -108,8 +108,9 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Now Playing', style: heading6),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
+              BlocBuilder<MovieListNotifier, int>(
+                builder: (context, _) {
+                  final data = context.read<MovieListNotifier>();
                   final state = data.nowPlayingState;
                   if (state == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());
@@ -125,8 +126,9 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
                 onTap: () =>
                     Navigator.pushNamed(context, PopularMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
+              BlocBuilder<MovieListNotifier, int>(
+                builder: (context, _) {
+                  final data = context.read<MovieListNotifier>();
                   final state = data.popularMoviesState;
                   if (state == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());
@@ -142,8 +144,9 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
                 onTap: () =>
                     Navigator.pushNamed(context, TopRatedMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
+              BlocBuilder<MovieListNotifier, int>(
+                builder: (context, _) {
+                  final data = context.read<MovieListNotifier>();
                   final state = data.topRatedMoviesState;
                   if (state == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());

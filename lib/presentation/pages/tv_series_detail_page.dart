@@ -6,8 +6,8 @@ import 'package:ditonton/domain/entities/tv_series_detail.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
 
 class TVSeriesDetailPage extends StatefulWidget {
   const TVSeriesDetailPage({super.key, required this.id});
@@ -32,8 +32,9 @@ class _TVSeriesDetailPageState extends State<TVSeriesDetailPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Consumer<TVSeriesDetailNotifier>(
-      builder: (_, data, __) {
+    body: BlocBuilder<TVSeriesDetailNotifier, int>(
+      builder: (context, _) {
+        final data = context.read<TVSeriesDetailNotifier>();
         if (data.detailState == RequestState.loading) {
           return const Center(child: CircularProgressIndicator());
         }

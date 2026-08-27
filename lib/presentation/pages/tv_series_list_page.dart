@@ -3,7 +3,7 @@ import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum TVSeriesCategory { onAir, popular, topRated }
 
@@ -44,8 +44,9 @@ class _TVSeriesListPageState extends State<TVSeriesListPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(_title)),
-    body: Consumer<TVSeriesListNotifier>(
-      builder: (_, data, __) {
+    body: BlocBuilder<TVSeriesListNotifier, int>(
+      builder: (context, _) {
+        final data = context.read<TVSeriesListNotifier>();
         final (state, items) = switch (widget.category) {
           TVSeriesCategory.onAir => (data.onAirState, data.onAir),
           TVSeriesCategory.popular => (data.popularState, data.popular),

@@ -53,7 +53,7 @@ void main() {
       // act
       provider.fetchMovieSearch(tQuery);
       // assert
-      expect(provider.state, RequestState.loading);
+      expect(provider.requestState, RequestState.loading);
     });
 
     test(
@@ -66,7 +66,7 @@ void main() {
         // act
         await provider.fetchMovieSearch(tQuery);
         // assert
-        expect(provider.state, RequestState.loaded);
+        expect(provider.requestState, RequestState.loaded);
         expect(provider.searchResult, tMovieList);
         expect(listenerCallCount, 2);
       },
@@ -80,7 +80,7 @@ void main() {
       // act
       await provider.fetchMovieSearch(tQuery);
       // assert
-      expect(provider.state, RequestState.error);
+      expect(provider.requestState, RequestState.error);
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });

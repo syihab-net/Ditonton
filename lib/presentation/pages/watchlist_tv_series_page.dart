@@ -3,7 +3,7 @@ import 'package:ditonton/presentation/pages/tv_series_detail_page.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WatchlistTVSeriesPage extends StatefulWidget {
   const WatchlistTVSeriesPage({super.key});
@@ -25,12 +25,13 @@ class _WatchlistTVSeriesPageState extends State<WatchlistTVSeriesPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('TV Series Watchlist')),
-    body: Consumer<WatchlistTVSeriesNotifier>(
-      builder: (_, data, __) {
-        if (data.state == RequestState.loading) {
+    body: BlocBuilder<WatchlistTVSeriesNotifier, int>(
+      builder: (context, _) {
+        final data = context.read<WatchlistTVSeriesNotifier>();
+        if (data.requestState == RequestState.loading) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (data.state == RequestState.error) {
+        if (data.requestState == RequestState.error) {
           return Center(child: Text(data.message));
         }
         if (data.watchlist.isEmpty) {

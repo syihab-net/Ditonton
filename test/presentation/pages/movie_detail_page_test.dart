@@ -3,10 +3,10 @@ import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/presentation/pages/movie_detail_page.dart';
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../dummy_data/dummy_objects.dart';
 import 'movie_detail_page_test.mocks.dart';
@@ -17,10 +17,12 @@ void main() {
 
   setUp(() {
     mockNotifier = MockMovieDetailNotifier();
+    when(mockNotifier.state).thenReturn(0);
+    when(mockNotifier.stream).thenAnswer((_) => const Stream<int>.empty());
   });
 
   Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<MovieDetailNotifier>.value(
+    return BlocProvider<MovieDetailNotifier>.value(
       value: mockNotifier,
       child: MaterialApp(home: body),
     );
