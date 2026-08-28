@@ -11,6 +11,7 @@ import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_series_page.dart';
 import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -108,14 +109,12 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Now Playing', style: heading6),
-              BlocBuilder<MovieListNotifier, int>(
-                builder: (context, _) {
-                  final data = context.read<MovieListNotifier>();
-                  final state = data.nowPlayingState;
-                  if (state == RequestState.loading) {
+              BlocBuilder<MovieListNotifier, MovieListState>(
+                builder: (_, state) {
+                  if (state.nowPlayingState == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.nowPlayingMovies);
+                  } else if (state.nowPlayingState == RequestState.loaded) {
+                    return MovieList(state.nowPlayingMovies);
                   } else {
                     return Text('Failed');
                   }
@@ -123,17 +122,16 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
               ),
               _buildSubHeading(
                 title: 'Popular',
-                onTap: () =>
-                    Navigator.pushNamed(context, PopularMoviesPage.routeName),
+                onTap: () {
+                  Navigator.pushNamed(context, PopularMoviesPage.routeName);
+                },
               ),
-              BlocBuilder<MovieListNotifier, int>(
-                builder: (context, _) {
-                  final data = context.read<MovieListNotifier>();
-                  final state = data.popularMoviesState;
-                  if (state == RequestState.loading) {
+              BlocBuilder<MovieListNotifier, MovieListState>(
+                builder: (_, state) {
+                  if (state.popularMoviesState == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.popularMovies);
+                  } else if (state.popularMoviesState == RequestState.loaded) {
+                    return MovieList(state.popularMovies);
                   } else {
                     return Text('Failed');
                   }
@@ -141,17 +139,16 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
               ),
               _buildSubHeading(
                 title: 'Top Rated',
-                onTap: () =>
-                    Navigator.pushNamed(context, TopRatedMoviesPage.routeName),
+                onTap: () {
+                  Navigator.pushNamed(context, TopRatedMoviesPage.routeName);
+                },
               ),
-              BlocBuilder<MovieListNotifier, int>(
-                builder: (context, _) {
-                  final data = context.read<MovieListNotifier>();
-                  final state = data.topRatedMoviesState;
-                  if (state == RequestState.loading) {
+              BlocBuilder<MovieListNotifier, MovieListState>(
+                builder: (_, state) {
+                  if (state.topRatedMoviesState == RequestState.loading) {
                     return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.topRatedMovies);
+                  } else if (state.topRatedMoviesState == RequestState.loaded) {
+                    return MovieList(state.topRatedMovies);
                   } else {
                     return Text('Failed');
                   }
@@ -210,9 +207,10 @@ class MovieList extends StatelessWidget {
                 borderRadius: BorderRadius.all(Radius.circular(16)),
                 child: CachedNetworkImage(
                   imageUrl: '$baseImageUrl${movie.posterPath}',
-                  placeholder: (context, url) =>
-                      Center(child: CircularProgressIndicator()),
-                  errorWidget: (context, url, error) => Icon(Icons.error),
+                  placeholder: (_, _) {
+                    return const Center(child: CircularProgressIndicator());
+                  },
+                  errorWidget: (_, _, _) => const Icon(Icons.error),
                 ),
               ),
             ),

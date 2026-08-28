@@ -18,21 +18,16 @@ void main() {
   late MockGetNowPlayingMovies mockGetNowPlayingMovies;
   late MockGetPopularMovies mockGetPopularMovies;
   late MockGetTopRatedMovies mockGetTopRatedMovies;
-  late int listenerCallCount;
 
   setUp(() {
-    listenerCallCount = 0;
     mockGetNowPlayingMovies = MockGetNowPlayingMovies();
     mockGetPopularMovies = MockGetPopularMovies();
     mockGetTopRatedMovies = MockGetTopRatedMovies();
-    provider =
-        MovieListNotifier(
-          getNowPlayingMovies: mockGetNowPlayingMovies,
-          getPopularMovies: mockGetPopularMovies,
-          getTopRatedMovies: mockGetTopRatedMovies,
-        )..addListener(() {
-          listenerCallCount += 1;
-        });
+    provider = MovieListNotifier(
+      getNowPlayingMovies: mockGetNowPlayingMovies,
+      getPopularMovies: mockGetPopularMovies,
+      getTopRatedMovies: mockGetTopRatedMovies,
+    );
   });
 
   final tMovie = Movie(
@@ -89,7 +84,6 @@ void main() {
       // assert
       expect(provider.nowPlayingState, RequestState.loaded);
       expect(provider.nowPlayingMovies, tMovieList);
-      expect(listenerCallCount, 2);
     });
 
     test('should return error when data is unsuccessful', () async {
@@ -102,7 +96,6 @@ void main() {
       // assert
       expect(provider.nowPlayingState, RequestState.error);
       expect(provider.message, 'Server Failure');
-      expect(listenerCallCount, 2);
     });
   });
 
@@ -131,7 +124,6 @@ void main() {
         // assert
         expect(provider.popularMoviesState, RequestState.loaded);
         expect(provider.popularMovies, tMovieList);
-        expect(listenerCallCount, 2);
       },
     );
 
@@ -145,7 +137,6 @@ void main() {
       // assert
       expect(provider.popularMoviesState, RequestState.error);
       expect(provider.message, 'Server Failure');
-      expect(listenerCallCount, 2);
     });
   });
 
@@ -173,7 +164,6 @@ void main() {
         // assert
         expect(provider.topRatedMoviesState, RequestState.loaded);
         expect(provider.topRatedMovies, tMovieList);
-        expect(listenerCallCount, 2);
       },
     );
 
@@ -187,7 +177,6 @@ void main() {
       // assert
       expect(provider.topRatedMoviesState, RequestState.error);
       expect(provider.message, 'Server Failure');
-      expect(listenerCallCount, 2);
     });
   });
 }

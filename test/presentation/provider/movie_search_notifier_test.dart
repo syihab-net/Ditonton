@@ -14,15 +14,10 @@ import 'movie_search_notifier_test.mocks.dart';
 void main() {
   late MovieSearchNotifier provider;
   late MockSearchMovies mockSearchMovies;
-  late int listenerCallCount;
 
   setUp(() {
-    listenerCallCount = 0;
     mockSearchMovies = MockSearchMovies();
-    provider = MovieSearchNotifier(searchMovies: mockSearchMovies)
-      ..addListener(() {
-        listenerCallCount += 1;
-      });
+    provider = MovieSearchNotifier(searchMovies: mockSearchMovies);
   });
 
   final tMovieModel = Movie(
@@ -68,7 +63,6 @@ void main() {
         // assert
         expect(provider.requestState, RequestState.loaded);
         expect(provider.searchResult, tMovieList);
-        expect(listenerCallCount, 2);
       },
     );
 
@@ -82,7 +76,6 @@ void main() {
       // assert
       expect(provider.requestState, RequestState.error);
       expect(provider.message, 'Server Failure');
-      expect(listenerCallCount, 2);
     });
   });
 }

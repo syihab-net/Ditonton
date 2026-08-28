@@ -5,6 +5,7 @@ import 'package:ditonton/domain/entities/genre.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/entities/movie_detail.dart';
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -34,22 +35,21 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<MovieDetailNotifier, int>(
-        builder: (context, _) {
-          final provider = context.read<MovieDetailNotifier>();
-          if (provider.movieState == RequestState.loading) {
+      body: BlocBuilder<MovieDetailNotifier, MovieDetailState>(
+        builder: (_, state) {
+          if (state.movieState == RequestState.loading) {
             return Center(child: CircularProgressIndicator());
-          } else if (provider.movieState == RequestState.loaded) {
-            final movie = provider.movie;
+          } else if (state.movieState == RequestState.loaded &&
+              state.movie != null) {
             return SafeArea(
               child: DetailContent(
-                movie,
-                provider.movieRecommendations,
-                provider.isAddedToWatchlist,
+                state.movie!,
+                state.movieRecommendations,
+                state.isAddedToWatchlist,
               ),
             );
           } else {
-            return Text(provider.message);
+            return Text(state.message);
           }
         },
       ),
@@ -77,9 +77,10 @@ class DetailContent extends StatelessWidget {
         CachedNetworkImage(
           imageUrl: 'https://image.tmdb.org/t/p/w500${movie.posterPath}',
           width: screenWidth,
-          placeholder: (context, url) =>
-              Center(child: CircularProgressIndicator()),
-          errorWidget: (context, url, error) => Icon(Icons.error),
+          placeholder: (_, _) {
+            return const Center(child: CircularProgressIndicator());
+          },
+          errorWidget: (_, _, _) => const Icon(Icons.error),
         ),
         Container(
           margin: const EdgeInsets.only(top: 48 + 8),
@@ -117,6 +118,7 @@ class DetailContent extends StatelessWidget {
 
                                 final message = context
                                     .read<MovieDetailNotifier>()
+                                    .state
                                     .watchlistMessage;
 
                                 if (message ==
@@ -156,8 +158,12 @@ class DetailContent extends StatelessWidget {
                                 RatingBarIndicator(
                                   rating: movie.voteAverage / 2,
                                   itemCount: 5,
-                                  itemBuilder: (context, index) =>
-                                      Icon(Icons.star, color: mikadoYellow),
+                                  itemBuilder: (_, _) {
+                                    return const Icon(
+                                      Icons.star,
+                                      color: mikadoYellow,
+                                    );
+                                  },
                                   itemSize: 24,
                                 ),
                                 Text('${movie.voteAverage}'),
@@ -168,64 +174,7 @@ class DetailContent extends StatelessWidget {
                             Text(movie.overview),
                             SizedBox(height: 16),
                             Text('Recommendations', style: heading6),
-                            BlocBuilder<MovieDetailNotifier, int>(
-                              builder: (context, _) {
-                                final data = context
-                                    .read<MovieDetailNotifier>();
-                                if (data.recommendationState ==
-                                    RequestState.loading) {
-                                  return Center(
-                                    child: CircularProgressIndicator(),
-                                  );
-                                } else if (data.recommendationState ==
-                                    RequestState.error) {
-                                  return Text(data.message);
-                                } else if (data.recommendationState ==
-                                    RequestState.loaded) {
-                                  return SizedBox(
-                                    height: 150,
-                                    child: ListView.builder(
-                                      scrollDirection: Axis.horizontal,
-                                      itemBuilder: (context, index) {
-                                        final movie = recommendations[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.all(4.0),
-                                          child: InkWell(
-                                            onTap: () {
-                                              Navigator.pushReplacementNamed(
-                                                context,
-                                                MovieDetailPage.routeName,
-                                                arguments: movie.id,
-                                              );
-                                            },
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.all(
-                                                Radius.circular(8),
-                                              ),
-                                              child: CachedNetworkImage(
-                                                imageUrl:
-                                                    'https://image.tmdb.org/t/p/w500${movie.posterPath}',
-                                                placeholder: (context, url) =>
-                                                    Center(
-                                                      child:
-                                                          CircularProgressIndicator(),
-                                                    ),
-                                                errorWidget:
-                                                    (context, url, error) =>
-                                                        Icon(Icons.error),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      itemCount: recommendations.length,
-                                    ),
-                                  );
-                                } else {
-                                  return Container();
-                                }
-                              },
-                            ),
+                            _MovieRecommendations(recommendations),
                           ],
                         ),
                       ),
@@ -286,5 +235,60 @@ class DetailContent extends StatelessWidget {
     } else {
       return '${minutes}m';
     }
+  }
+}
+
+class _MovieRecommendations extends StatelessWidget {
+  const _MovieRecommendations(this.recommendations);
+
+  final List<Movie> recommendations;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<MovieDetailNotifier, MovieDetailState>(
+      builder: (_, state) {
+        if (state.recommendationState == RequestState.loading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state.recommendationState == RequestState.error) {
+          return Text(state.message);
+        }
+        if (state.recommendationState != RequestState.loaded) {
+          return const SizedBox.shrink();
+        }
+        return SizedBox(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: recommendations.length,
+            itemBuilder: (_, index) {
+              final movie = recommendations[index];
+              return Padding(
+                padding: const EdgeInsets.all(4),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.pushReplacementNamed(
+                      context,
+                      MovieDetailPage.routeName,
+                      arguments: movie.id,
+                    );
+                  },
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.all(Radius.circular(8)),
+                    child: CachedNetworkImage(
+                      imageUrl: '$baseImageUrl${movie.posterPath}',
+                      placeholder: (_, _) {
+                        return const Center(child: CircularProgressIndicator());
+                      },
+                      errorWidget: (_, _, _) => const Icon(Icons.error),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 }

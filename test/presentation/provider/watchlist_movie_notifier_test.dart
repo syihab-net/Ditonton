@@ -14,16 +14,12 @@ import 'watchlist_movie_notifier_test.mocks.dart';
 void main() {
   late WatchlistMovieNotifier provider;
   late MockGetWatchlistMovies mockGetWatchlistMovies;
-  late int listenerCallCount;
 
   setUp(() {
-    listenerCallCount = 0;
     mockGetWatchlistMovies = MockGetWatchlistMovies();
-    provider =
-        WatchlistMovieNotifier(getWatchlistMovies: mockGetWatchlistMovies)
-          ..addListener(() {
-            listenerCallCount += 1;
-          });
+    provider = WatchlistMovieNotifier(
+      getWatchlistMovies: mockGetWatchlistMovies,
+    );
   });
 
   test('should change movies data when data is gotten successfully', () async {
@@ -36,7 +32,6 @@ void main() {
     // assert
     expect(provider.watchlistState, RequestState.loaded);
     expect(provider.watchlistMovies, [testWatchlistMovie]);
-    expect(listenerCallCount, 2);
   });
 
   test('should return error when data is unsuccessful', () async {
@@ -49,6 +44,5 @@ void main() {
     // assert
     expect(provider.watchlistState, RequestState.error);
     expect(provider.message, "Can't get data");
-    expect(listenerCallCount, 2);
   });
 }

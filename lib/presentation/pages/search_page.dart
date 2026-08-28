@@ -1,6 +1,7 @@
 import 'package:ditonton/common/constants.dart';
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,21 +33,19 @@ class SearchPage extends StatelessWidget {
             ),
             SizedBox(height: 16),
             Text('Search Result', style: heading6),
-            BlocBuilder<MovieSearchNotifier, int>(
-              builder: (context, _) {
-                final data = context.read<MovieSearchNotifier>();
-                if (data.requestState == RequestState.loading) {
+            BlocBuilder<MovieSearchNotifier, MovieCollectionState>(
+              builder: (_, state) {
+                if (state.status == RequestState.loading) {
                   return Center(child: CircularProgressIndicator());
-                } else if (data.requestState == RequestState.loaded) {
-                  final result = data.searchResult;
+                } else if (state.status == RequestState.loaded) {
                   return Expanded(
                     child: ListView.builder(
                       padding: const EdgeInsets.all(8),
-                      itemBuilder: (context, index) {
-                        final movie = data.searchResult[index];
+                      itemBuilder: (_, index) {
+                        final movie = state.movies[index];
                         return MovieCard(movie);
                       },
-                      itemCount: result.length,
+                      itemCount: state.movies.length,
                     ),
                   );
                 } else {

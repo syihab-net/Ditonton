@@ -1,5 +1,6 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
@@ -42,20 +43,21 @@ class _TVSeriesListPageState extends State<TVSeriesListPage> {
   };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(_title)),
-    body: BlocBuilder<TVSeriesListNotifier, int>(
-      builder: (context, _) {
-        final data = context.read<TVSeriesListNotifier>();
-        final (state, items) = switch (widget.category) {
-          TVSeriesCategory.onAir => (data.onAirState, data.onAir),
-          TVSeriesCategory.popular => (data.popularState, data.popular),
-          TVSeriesCategory.topRated => (data.topRatedState, data.topRated),
-        };
-        return _buildContent(state, items, data.message);
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(_title)),
+      body: BlocBuilder<TVSeriesListNotifier, TVSeriesListState>(
+        builder: (_, state) {
+          final (requestState, items) = switch (widget.category) {
+            TVSeriesCategory.onAir => (state.onAirState, state.onAir),
+            TVSeriesCategory.popular => (state.popularState, state.popular),
+            TVSeriesCategory.topRated => (state.topRatedState, state.topRated),
+          };
+          return _buildContent(requestState, items, state.message);
+        },
+      ),
+    );
+  }
 
   Widget _buildContent(
     RequestState state,

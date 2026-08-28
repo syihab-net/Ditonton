@@ -1,5 +1,6 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,23 +30,22 @@ class _PopularMoviesPageState extends State<PopularMoviesPage> {
       appBar: AppBar(title: Text('Popular Movies')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: BlocBuilder<PopularMoviesNotifier, int>(
-          builder: (context, _) {
-            final data = context.read<PopularMoviesNotifier>();
-            if (data.requestState == RequestState.loading) {
+        child: BlocBuilder<PopularMoviesNotifier, MovieCollectionState>(
+          builder: (_, state) {
+            if (state.status == RequestState.loading) {
               return Center(child: CircularProgressIndicator());
-            } else if (data.requestState == RequestState.loaded) {
+            } else if (state.status == RequestState.loaded) {
               return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.movies[index];
+                itemBuilder: (_, index) {
+                  final movie = state.movies[index];
                   return MovieCard(movie);
                 },
-                itemCount: data.movies.length,
+                itemCount: state.movies.length,
               );
             } else {
               return Center(
                 key: Key('error_message'),
-                child: Text(data.message),
+                child: Text(state.message),
               );
             }
           },

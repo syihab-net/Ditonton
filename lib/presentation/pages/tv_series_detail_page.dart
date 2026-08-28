@@ -3,6 +3,7 @@ import 'package:ditonton/common/constants.dart';
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/tv_season.dart';
 import 'package:ditonton/domain/entities/tv_series_detail.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
@@ -31,152 +32,158 @@ class _TVSeriesDetailPageState extends State<TVSeriesDetailPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: BlocBuilder<TVSeriesDetailNotifier, int>(
-      builder: (context, _) {
-        final data = context.read<TVSeriesDetailNotifier>();
-        if (data.detailState == RequestState.loading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (data.detailState == RequestState.error || data.tvSeries == null) {
-          return Center(child: Text(data.message));
-        }
-        return _DetailContent(detail: data.tvSeries!, notifier: data);
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: BlocBuilder<TVSeriesDetailNotifier, TVSeriesDetailState>(
+        builder: (_, state) {
+          if (state.detailState == RequestState.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.detailState == RequestState.error ||
+              state.tvSeries == null) {
+            return Center(child: Text(state.message));
+          }
+          return _DetailContent(detail: state.tvSeries!, state: state);
+        },
+      ),
+    );
+  }
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent({required this.detail, required this.notifier});
+  const _DetailContent({required this.detail, required this.state});
 
   final TVSeriesDetail detail;
-  final TVSeriesDetailNotifier notifier;
+  final TVSeriesDetailState state;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    slivers: [
-      SliverAppBar(
-        pinned: true,
-        expandedHeight: 360,
-        flexibleSpace: FlexibleSpaceBar(
-          background: CachedNetworkImage(
-            imageUrl: '$baseImageUrl${detail.posterPath ?? ''}',
-            fit: BoxFit.cover,
-            errorWidget: (_, __, ___) => const Icon(Icons.tv_off, size: 64),
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverAppBar(
+          pinned: true,
+          expandedHeight: 360,
+          flexibleSpace: FlexibleSpaceBar(
+            background: CachedNetworkImage(
+              imageUrl: '$baseImageUrl${detail.posterPath ?? ''}',
+              fit: BoxFit.cover,
+              errorWidget: (_, _, _) => const Icon(Icons.tv_off, size: 64),
+            ),
           ),
         ),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.all(16),
-        sliver: SliverList(
-          delegate: SliverChildListDelegate([
-            Text(detail.name, style: heading5),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Chip(label: Text('${detail.numberOfSeasons} seasons')),
-                Chip(label: Text('${detail.numberOfEpisodes} episodes')),
-                if (detail.firstAirDate.isNotEmpty)
-                  Chip(label: Text(detail.firstAirDate)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                RatingBarIndicator(
-                  rating: detail.voteAverage / 2,
-                  itemCount: 5,
-                  itemSize: 22,
-                  itemBuilder: (_, __) =>
-                      const Icon(Icons.star, color: mikadoYellow),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${detail.voteAverage.toStringAsFixed(1)} (${detail.voteCount})',
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () async {
-                if (notifier.isAddedToWatchlist) {
-                  await notifier.removeFromWatchlist(detail);
-                } else {
-                  await notifier.addWatchlist(detail);
-                }
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(notifier.watchlistMessage)),
-                );
-              },
-              icon: Icon(notifier.isAddedToWatchlist ? Icons.check : Icons.add),
-              label: const Text('Watchlist'),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              detail.genres.map((genre) => genre.name).join(', '),
-              style: subtitle,
-            ),
-            const SizedBox(height: 16),
-            Text('Synopsis', style: heading6),
-            const SizedBox(height: 8),
-            Text(
-              detail.overview.isEmpty
-                  ? 'Synopsis is not available.'
-                  : detail.overview,
-            ),
-            const SizedBox(height: 20),
-            _SeasonAndEpisodeSection(
-              tvSeriesId: detail.id,
-              seasons: detail.seasons,
-              notifier: notifier,
-            ),
-            const SizedBox(height: 20),
-            Text('Recommendations', style: heading6),
-            const SizedBox(height: 8),
-            if (notifier.recommendationState == RequestState.loading)
-              const SizedBox(
-                height: 160,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (notifier.recommendationState == RequestState.error)
-              Text(notifier.message)
-            else if (notifier.recommendations.isEmpty)
-              const Text('No recommendations available.')
-            else
-              SizedBox(
-                height: 210,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: notifier.recommendations.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (_, index) => TVSeriesCard(
-                    notifier.recommendations[index],
-                    horizontal: true,
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              Text(detail.name, style: heading5),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Chip(label: Text('${detail.numberOfSeasons} seasons')),
+                  Chip(label: Text('${detail.numberOfEpisodes} episodes')),
+                  if (detail.firstAirDate.isNotEmpty)
+                    Chip(label: Text(detail.firstAirDate)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  RatingBarIndicator(
+                    rating: detail.voteAverage / 2,
+                    itemCount: 5,
+                    itemSize: 22,
+                    itemBuilder: (_, _) {
+                      return const Icon(Icons.star, color: mikadoYellow);
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${detail.voteAverage.toStringAsFixed(1)} (${detail.voteCount})',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () async {
+                  final notifier = context.read<TVSeriesDetailNotifier>();
+                  if (state.isAddedToWatchlist) {
+                    await notifier.removeFromWatchlist(detail);
+                  } else {
+                    await notifier.addWatchlist(detail);
+                  }
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(notifier.state.watchlistMessage)),
+                  );
+                },
+                icon: Icon(state.isAddedToWatchlist ? Icons.check : Icons.add),
+                label: const Text('Watchlist'),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                detail.genres.map((genre) => genre.name).join(', '),
+                style: subtitle,
+              ),
+              const SizedBox(height: 16),
+              Text('Synopsis', style: heading6),
+              const SizedBox(height: 8),
+              Text(
+                detail.overview.isEmpty
+                    ? 'Synopsis is not available.'
+                    : detail.overview,
+              ),
+              const SizedBox(height: 20),
+              _SeasonAndEpisodeSection(
+                tvSeriesID: detail.id,
+                seasons: detail.seasons,
+                state: state,
+              ),
+              const SizedBox(height: 20),
+              Text('Recommendations', style: heading6),
+              const SizedBox(height: 8),
+              if (state.recommendationState == RequestState.loading)
+                const SizedBox(
+                  height: 160,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (state.recommendationState == RequestState.error)
+                Text(state.message)
+              else if (state.recommendations.isEmpty)
+                const Text('No recommendations available.')
+              else
+                SizedBox(
+                  height: 210,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: state.recommendations.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, index) => TVSeriesCard(
+                      state.recommendations[index],
+                      horizontal: true,
+                    ),
                   ),
                 ),
-              ),
-            const SizedBox(height: 24),
-          ]),
+              const SizedBox(height: 24),
+            ]),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _SeasonAndEpisodeSection extends StatelessWidget {
   const _SeasonAndEpisodeSection({
-    required this.tvSeriesId,
+    required this.tvSeriesID,
     required this.seasons,
-    required this.notifier,
+    required this.state,
   });
 
-  final int tvSeriesId;
+  final int tvSeriesID;
   final List<TVSeason> seasons;
-  final TVSeriesDetailNotifier notifier;
+  final TVSeriesDetailState state;
 
   @override
   Widget build(BuildContext context) {
@@ -197,29 +204,30 @@ class _SeasonAndEpisodeSection extends StatelessWidget {
           child: Row(
             children: regularSeasons.map((season) {
               final selected =
-                  notifier.selectedSeason?.seasonNumber == season.seasonNumber;
+                  state.selectedSeason?.seasonNumber == season.seasonNumber;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   selected: selected,
                   label: Text('Season ${season.seasonNumber}'),
-                  onSelected: (_) =>
-                      notifier.fetchSeason(tvSeriesId, season.seasonNumber),
+                  onSelected: (_) => context
+                      .read<TVSeriesDetailNotifier>()
+                      .fetchSeason(tvSeriesID, season.seasonNumber),
                 ),
               );
             }).toList(),
           ),
         ),
         const SizedBox(height: 8),
-        if (notifier.seasonState == RequestState.loading)
+        if (state.seasonState == RequestState.loading)
           const Center(child: CircularProgressIndicator())
-        else if (notifier.seasonState == RequestState.error)
-          Text(notifier.message)
-        else if (notifier.selectedSeason == null ||
-            notifier.selectedSeason!.episodes.isEmpty)
+        else if (state.seasonState == RequestState.error)
+          Text(state.message)
+        else if (state.selectedSeason == null ||
+            state.selectedSeason!.episodes.isEmpty)
           const Text('Episode information is not available.')
         else
-          ...notifier.selectedSeason!.episodes.map(
+          ...state.selectedSeason!.episodes.map(
             (episode) => _EpisodeCard(episode: episode),
           ),
       ],
@@ -249,7 +257,7 @@ class _EpisodeCard extends StatelessWidget {
                 child: CachedNetworkImage(
                   imageUrl: '$baseImageUrl${episode.stillPath ?? ''}',
                   fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) => const Icon(Icons.tv),
+                  errorWidget: (_, _, _) => const Icon(Icons.tv),
                 ),
               ),
             ),

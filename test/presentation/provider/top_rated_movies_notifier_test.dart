@@ -14,15 +14,10 @@ import 'top_rated_movies_notifier_test.mocks.dart';
 void main() {
   late MockGetTopRatedMovies mockGetTopRatedMovies;
   late TopRatedMoviesNotifier notifier;
-  late int listenerCallCount;
 
   setUp(() {
-    listenerCallCount = 0;
     mockGetTopRatedMovies = MockGetTopRatedMovies();
-    notifier = TopRatedMoviesNotifier(getTopRatedMovies: mockGetTopRatedMovies)
-      ..addListener(() {
-        listenerCallCount++;
-      });
+    notifier = TopRatedMoviesNotifier(getTopRatedMovies: mockGetTopRatedMovies);
   });
 
   final tMovie = Movie(
@@ -52,7 +47,6 @@ void main() {
     notifier.fetchTopRatedMovies();
     // assert
     expect(notifier.requestState, RequestState.loading);
-    expect(listenerCallCount, 1);
   });
 
   test('should change movies data when data is gotten successfully', () async {
@@ -65,7 +59,6 @@ void main() {
     // assert
     expect(notifier.requestState, RequestState.loaded);
     expect(notifier.movies, tMovieList);
-    expect(listenerCallCount, 2);
   });
 
   test('should return error when data is unsuccessful', () async {
@@ -78,6 +71,5 @@ void main() {
     // assert
     expect(notifier.requestState, RequestState.error);
     expect(notifier.message, 'Server Failure');
-    expect(listenerCallCount, 2);
   });
 }

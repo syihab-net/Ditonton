@@ -1,39 +1,27 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/get_top_rated_movies.dart';
-import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class TopRatedMoviesNotifier extends Cubit<int> with ListenerCompatCubit {
+class TopRatedMoviesNotifier extends Cubit<MovieCollectionState> {
+  TopRatedMoviesNotifier({required this.getTopRatedMovies})
+    : super(const MovieCollectionState());
+
   final GetTopRatedMovies getTopRatedMovies;
-
-  TopRatedMoviesNotifier({required this.getTopRatedMovies}) : super(0);
-
-  RequestState _requestState = RequestState.empty;
-  RequestState get requestState => _requestState;
-
-  List<Movie> _movies = [];
-  List<Movie> get movies => _movies;
-
-  String _message = '';
-  String get message => _message;
+  RequestState get requestState => state.status;
+  List<Movie> get movies => state.movies;
+  String get message => state.message;
 
   Future<void> fetchTopRatedMovies() async {
-    _requestState = RequestState.loading;
-    emit(state + 1);
-
+    emit(state.copyWith(status: RequestState.loading, message: ''));
     final result = await getTopRatedMovies.execute();
-
     result.fold(
-      (failure) {
-        _message = failure.message;
-        _requestState = RequestState.error;
-        emit(state + 1);
-      },
-      (moviesData) {
-        _movies = moviesData;
-        _requestState = RequestState.loaded;
-        emit(state + 1);
+      (failure) => emit(
+        state.copyWith(status: RequestState.error, message: failure.message),
+      ),
+      (movies) {
+        emit(state.copyWith(status: RequestState.loaded, movies: movies));
       },
     );
   }

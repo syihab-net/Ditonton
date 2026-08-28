@@ -3,11 +3,10 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i12;
-import 'dart:ui' as _i14;
+import 'dart:async' as _i13;
 
-import 'package:ditonton/common/state_enum.dart' as _i9;
-import 'package:ditonton/domain/entities/movie.dart' as _i10;
+import 'package:ditonton/common/state_enum.dart' as _i10;
+import 'package:ditonton/domain/entities/movie.dart' as _i11;
 import 'package:ditonton/domain/entities/movie_detail.dart' as _i7;
 import 'package:ditonton/domain/usecases/get_movie_detail.dart' as _i2;
 import 'package:ditonton/domain/usecases/get_movie_recommendations.dart' as _i3;
@@ -15,10 +14,11 @@ import 'package:ditonton/domain/usecases/get_watchlist_status.dart' as _i4;
 import 'package:ditonton/domain/usecases/remove_watchlist.dart' as _i6;
 import 'package:ditonton/domain/usecases/save_watchlist.dart' as _i5;
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart'
-    as _i8;
-import 'package:flutter_bloc/flutter_bloc.dart' as _i13;
+    as _i9;
+import 'package:ditonton/presentation/provider/provider_states.dart' as _i8;
+import 'package:flutter_bloc/flutter_bloc.dart' as _i14;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i11;
+import 'package:mockito/src/dummies.dart' as _i12;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -67,11 +67,17 @@ class _FakeMovieDetail_5 extends _i1.SmartFake implements _i7.MovieDetail {
     : super(parent, parentInvocation);
 }
 
+class _FakeMovieDetailState_6 extends _i1.SmartFake
+    implements _i8.MovieDetailState {
+  _FakeMovieDetailState_6(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [MovieDetailNotifier].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockMovieDetailNotifier extends _i1.Mock
-    implements _i8.MovieDetailNotifier {
+    implements _i9.MovieDetailNotifier {
   MockMovieDetailNotifier() {
     _i1.throwOnMissingStub(this);
   }
@@ -140,34 +146,34 @@ class MockMovieDetailNotifier extends _i1.Mock
           as _i7.MovieDetail);
 
   @override
-  _i9.RequestState get movieState =>
+  _i10.RequestState get movieState =>
       (super.noSuchMethod(
             Invocation.getter(#movieState),
-            returnValue: _i9.RequestState.empty,
+            returnValue: _i10.RequestState.empty,
           )
-          as _i9.RequestState);
+          as _i10.RequestState);
 
   @override
-  List<_i10.Movie> get movieRecommendations =>
+  List<_i11.Movie> get movieRecommendations =>
       (super.noSuchMethod(
             Invocation.getter(#movieRecommendations),
-            returnValue: <_i10.Movie>[],
+            returnValue: <_i11.Movie>[],
           )
-          as List<_i10.Movie>);
+          as List<_i11.Movie>);
 
   @override
-  _i9.RequestState get recommendationState =>
+  _i10.RequestState get recommendationState =>
       (super.noSuchMethod(
             Invocation.getter(#recommendationState),
-            returnValue: _i9.RequestState.empty,
+            returnValue: _i10.RequestState.empty,
           )
-          as _i9.RequestState);
+          as _i10.RequestState);
 
   @override
   String get message =>
       (super.noSuchMethod(
             Invocation.getter(#message),
-            returnValue: _i11.dummyValue<String>(
+            returnValue: _i12.dummyValue<String>(
               this,
               Invocation.getter(#message),
             ),
@@ -186,7 +192,7 @@ class MockMovieDetailNotifier extends _i1.Mock
   String get watchlistMessage =>
       (super.noSuchMethod(
             Invocation.getter(#watchlistMessage),
-            returnValue: _i11.dummyValue<String>(
+            returnValue: _i12.dummyValue<String>(
               this,
               Invocation.getter(#watchlistMessage),
             ),
@@ -194,16 +200,23 @@ class MockMovieDetailNotifier extends _i1.Mock
           as String);
 
   @override
-  int get state =>
-      (super.noSuchMethod(Invocation.getter(#state), returnValue: 0) as int);
+  _i8.MovieDetailState get state =>
+      (super.noSuchMethod(
+            Invocation.getter(#state),
+            returnValue: _FakeMovieDetailState_6(
+              this,
+              Invocation.getter(#state),
+            ),
+          )
+          as _i8.MovieDetailState);
 
   @override
-  _i12.Stream<int> get stream =>
+  _i13.Stream<_i8.MovieDetailState> get stream =>
       (super.noSuchMethod(
             Invocation.getter(#stream),
-            returnValue: _i12.Stream<int>.empty(),
+            returnValue: _i13.Stream<_i8.MovieDetailState>.empty(),
           )
-          as _i12.Stream<int>);
+          as _i13.Stream<_i8.MovieDetailState>);
 
   @override
   bool get isClosed =>
@@ -211,52 +224,53 @@ class MockMovieDetailNotifier extends _i1.Mock
           as bool);
 
   @override
-  _i12.Future<void> fetchMovieDetail(int? id) =>
+  _i13.Future<void> fetchMovieDetail(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#fetchMovieDetail, [id]),
-            returnValue: _i12.Future<void>.value(),
-            returnValueForMissingStub: _i12.Future<void>.value(),
+            returnValue: _i13.Future<void>.value(),
+            returnValueForMissingStub: _i13.Future<void>.value(),
           )
-          as _i12.Future<void>);
+          as _i13.Future<void>);
 
   @override
-  _i12.Future<void> addWatchlist(_i7.MovieDetail? movie) =>
+  _i13.Future<void> addWatchlist(_i7.MovieDetail? movie) =>
       (super.noSuchMethod(
             Invocation.method(#addWatchlist, [movie]),
-            returnValue: _i12.Future<void>.value(),
-            returnValueForMissingStub: _i12.Future<void>.value(),
+            returnValue: _i13.Future<void>.value(),
+            returnValueForMissingStub: _i13.Future<void>.value(),
           )
-          as _i12.Future<void>);
+          as _i13.Future<void>);
 
   @override
-  _i12.Future<void> removeFromWatchlist(_i7.MovieDetail? movie) =>
+  _i13.Future<void> removeFromWatchlist(_i7.MovieDetail? movie) =>
       (super.noSuchMethod(
             Invocation.method(#removeFromWatchlist, [movie]),
-            returnValue: _i12.Future<void>.value(),
-            returnValueForMissingStub: _i12.Future<void>.value(),
+            returnValue: _i13.Future<void>.value(),
+            returnValueForMissingStub: _i13.Future<void>.value(),
           )
-          as _i12.Future<void>);
+          as _i13.Future<void>);
 
   @override
-  _i12.Future<void> loadWatchlistStatus(int? id) =>
+  _i13.Future<void> loadWatchlistStatus(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#loadWatchlistStatus, [id]),
-            returnValue: _i12.Future<void>.value(),
-            returnValueForMissingStub: _i12.Future<void>.value(),
+            returnValue: _i13.Future<void>.value(),
+            returnValueForMissingStub: _i13.Future<void>.value(),
           )
-          as _i12.Future<void>);
+          as _i13.Future<void>);
 
   @override
-  void emit(int? state) => super.noSuchMethod(
+  void emit(_i8.MovieDetailState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onChange(_i13.Change<int>? change) => super.noSuchMethod(
-    Invocation.method(#onChange, [change]),
-    returnValueForMissingStub: null,
-  );
+  void onChange(_i14.Change<_i8.MovieDetailState>? change) =>
+      super.noSuchMethod(
+        Invocation.method(#onChange, [change]),
+        returnValueForMissingStub: null,
+      );
 
   @override
   void addError(Object? error, [StackTrace? stackTrace]) => super.noSuchMethod(
@@ -271,23 +285,11 @@ class MockMovieDetailNotifier extends _i1.Mock
   );
 
   @override
-  _i12.Future<void> close() =>
+  _i13.Future<void> close() =>
       (super.noSuchMethod(
             Invocation.method(#close, []),
-            returnValue: _i12.Future<void>.value(),
-            returnValueForMissingStub: _i12.Future<void>.value(),
+            returnValue: _i13.Future<void>.value(),
+            returnValueForMissingStub: _i13.Future<void>.value(),
           )
-          as _i12.Future<void>);
-
-  @override
-  void addListener(_i14.VoidCallback? listener) => super.noSuchMethod(
-    Invocation.method(#addListener, [listener]),
-    returnValueForMissingStub: null,
-  );
-
-  @override
-  void removeListener(_i14.VoidCallback? listener) => super.noSuchMethod(
-    Invocation.method(#removeListener, [listener]),
-    returnValueForMissingStub: null,
-  );
+          as _i13.Future<void>);
 }

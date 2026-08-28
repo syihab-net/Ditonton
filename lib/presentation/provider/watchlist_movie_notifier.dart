@@ -1,38 +1,27 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/get_watchlist_movies.dart';
-import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class WatchlistMovieNotifier extends Cubit<int> with ListenerCompatCubit {
-  var _watchlistMovies = <Movie>[];
-  List<Movie> get watchlistMovies => _watchlistMovies;
-
-  var _watchlistState = RequestState.empty;
-  RequestState get watchlistState => _watchlistState;
-
-  String _message = '';
-  String get message => _message;
-
-  WatchlistMovieNotifier({required this.getWatchlistMovies}) : super(0);
+class WatchlistMovieNotifier extends Cubit<MovieCollectionState> {
+  WatchlistMovieNotifier({required this.getWatchlistMovies})
+    : super(const MovieCollectionState());
 
   final GetWatchlistMovies getWatchlistMovies;
+  RequestState get watchlistState => state.status;
+  List<Movie> get watchlistMovies => state.movies;
+  String get message => state.message;
 
   Future<void> fetchWatchlistMovies() async {
-    _watchlistState = RequestState.loading;
-    emit(state + 1);
-
+    emit(state.copyWith(status: RequestState.loading, message: ''));
     final result = await getWatchlistMovies.execute();
     result.fold(
-      (failure) {
-        _watchlistState = RequestState.error;
-        _message = failure.message;
-        emit(state + 1);
-      },
-      (moviesData) {
-        _watchlistState = RequestState.loaded;
-        _watchlistMovies = moviesData;
-        emit(state + 1);
+      (failure) => emit(
+        state.copyWith(status: RequestState.error, message: failure.message),
+      ),
+      (movies) {
+        emit(state.copyWith(status: RequestState.loaded, movies: movies));
       },
     );
   }

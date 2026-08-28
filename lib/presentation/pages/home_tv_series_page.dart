@@ -6,6 +6,7 @@ import 'package:ditonton/presentation/pages/tv_series_list_page.dart';
 import 'package:ditonton/presentation/pages/tv_series_search_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_series_page.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:ditonton/presentation/provider/tv_series_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_series_card.dart';
 import 'package:flutter/material.dart';
@@ -25,73 +26,79 @@ class _HomeTVSeriesPageState extends State<HomeTVSeriesPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final notifier = context.read<TVSeriesListNotifier>();
-      notifier.fetchOnAirTVSeries();
-      notifier.fetchPopularTVSeries();
-      notifier.fetchTopRatedTVSeries();
+      _refresh();
     });
   }
 
+  Future<void> _refresh() async {
+    final notifier = context.read<TVSeriesListNotifier>();
+    await Future.wait([
+      notifier.fetchOnAirTVSeries(),
+      notifier.fetchPopularTVSeries(),
+      notifier.fetchTopRatedTVSeries(),
+    ]);
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    drawer: const _TVDrawer(),
-    appBar: AppBar(
-      title: const Text('Ditonton • TV Series'),
-      actions: [
-        IconButton(
-          tooltip: 'Search TV Series',
-          onPressed: () =>
-              Navigator.pushNamed(context, TVSeriesSearchPage.routeName),
-          icon: const Icon(Icons.search),
-        ),
-      ],
-    ),
-    body: BlocBuilder<TVSeriesListNotifier, int>(
-      builder: (context, _) {
-        final data = context.read<TVSeriesListNotifier>();
-        return RefreshIndicator(
-          onRefresh: () async {
-            await Future.wait([
-              data.fetchOnAirTVSeries(),
-              data.fetchPopularTVSeries(),
-              data.fetchTopRatedTVSeries(),
-            ]);
-          },
-          child: ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              _TvSection(
-                title: 'On The Air',
-                state: data.onAirState,
-                items: data.onAir,
-                message: data.message,
-                onMore: () =>
-                    Navigator.pushNamed(context, TVSeriesListPage.onAirRoute),
-              ),
-              _TvSection(
-                title: 'Popular',
-                state: data.popularState,
-                items: data.popular,
-                message: data.message,
-                onMore: () =>
-                    Navigator.pushNamed(context, TVSeriesListPage.popularRoute),
-              ),
-              _TvSection(
-                title: 'Top Rated',
-                state: data.topRatedState,
-                items: data.topRated,
-                message: data.message,
-                onMore: () => Navigator.pushNamed(
-                  context,
-                  TVSeriesListPage.topRatedRoute,
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    return Scaffold(
+      drawer: const _TVDrawer(),
+      appBar: AppBar(
+        title: const Text('Ditonton • TV Series'),
+        actions: [
+          IconButton(
+            tooltip: 'Search TV Series',
+            onPressed: () {
+              Navigator.pushNamed(context, TVSeriesSearchPage.routeName);
+            },
+            icon: const Icon(Icons.search),
           ),
-        );
-      },
-    ),
-  );
+        ],
+      ),
+      body: BlocBuilder<TVSeriesListNotifier, TVSeriesListState>(
+        builder: (_, state) {
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.all(12),
+              children: [
+                _TvSection(
+                  title: 'On The Air',
+                  state: state.onAirState,
+                  items: state.onAir,
+                  message: state.message,
+                  onMore: () {
+                    Navigator.pushNamed(context, TVSeriesListPage.onAirRoute);
+                  },
+                ),
+                _TvSection(
+                  title: 'Popular',
+                  state: state.popularState,
+                  items: state.popular,
+                  message: state.message,
+                  onMore: () {
+                    Navigator.pushNamed(context, TVSeriesListPage.popularRoute);
+                  },
+                ),
+                _TvSection(
+                  title: 'Top Rated',
+                  state: state.topRatedState,
+                  items: state.topRated,
+                  message: state.message,
+                  onMore: () {
+                    Navigator.pushNamed(
+                      context,
+                      TVSeriesListPage.topRatedRoute,
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _TvSection extends StatelessWidget {
@@ -135,9 +142,10 @@ class _TvSection extends StatelessWidget {
           RequestState.loaded => ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (_, index) =>
-                TVSeriesCard(items[index], horizontal: true),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (_, index) {
+              return TVSeriesCard(items[index], horizontal: true);
+            },
           ),
           _ => const SizedBox.shrink(),
         },
@@ -177,14 +185,16 @@ class _TVDrawer extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.save_alt),
           title: const Text('Movie Watchlist'),
-          onTap: () =>
-              Navigator.pushNamed(context, WatchlistMoviesPage.routeName),
+          onTap: () {
+            Navigator.pushNamed(context, WatchlistMoviesPage.routeName);
+          },
         ),
         ListTile(
           leading: const Icon(Icons.playlist_add_check),
           title: const Text('TV Watchlist'),
-          onTap: () =>
-              Navigator.pushNamed(context, WatchlistTVSeriesPage.routeName),
+          onTap: () {
+            Navigator.pushNamed(context, WatchlistTVSeriesPage.routeName);
+          },
         ),
         ListTile(
           leading: const Icon(Icons.info_outline),

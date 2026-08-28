@@ -6,10 +6,18 @@ import 'package:ditonton/domain/usecases/get_movie_recommendations.dart';
 import 'package:ditonton/domain/usecases/get_watchlist_status.dart';
 import 'package:ditonton/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton/domain/usecases/save_watchlist.dart';
-import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class MovieDetailNotifier extends Cubit<int> with ListenerCompatCubit {
+class MovieDetailNotifier extends Cubit<MovieDetailState> {
+  MovieDetailNotifier({
+    required this.getMovieDetail,
+    required this.getMovieRecommendations,
+    required this.getWatchListStatus,
+    required this.saveWatchlist,
+    required this.removeWatchlist,
+  }) : super(const MovieDetailState());
+
   static const watchlistAddSuccessMessage = 'Added to Watchlist';
   static const watchlistRemoveSuccessMessage = 'Removed from Watchlist';
 
@@ -18,100 +26,72 @@ class MovieDetailNotifier extends Cubit<int> with ListenerCompatCubit {
   final GetWatchListStatus getWatchListStatus;
   final SaveWatchlist saveWatchlist;
   final RemoveWatchlist removeWatchlist;
-
-  MovieDetailNotifier({
-    required this.getMovieDetail,
-    required this.getMovieRecommendations,
-    required this.getWatchListStatus,
-    required this.saveWatchlist,
-    required this.removeWatchlist,
-  }) : super(0);
-
-  late MovieDetail _movie;
-  MovieDetail get movie => _movie;
-
-  RequestState _movieState = RequestState.empty;
-  RequestState get movieState => _movieState;
-
-  List<Movie> _movieRecommendations = [];
-  List<Movie> get movieRecommendations => _movieRecommendations;
-
-  RequestState _recommendationState = RequestState.empty;
-  RequestState get recommendationState => _recommendationState;
-
-  String _message = '';
-  String get message => _message;
-
-  bool _isAddedtoWatchlist = false;
-  bool get isAddedToWatchlist => _isAddedtoWatchlist;
+  MovieDetail get movie => state.movie!;
+  RequestState get movieState => state.movieState;
+  List<Movie> get movieRecommendations => state.movieRecommendations;
+  RequestState get recommendationState => state.recommendationState;
+  String get message => state.message;
+  bool get isAddedToWatchlist => state.isAddedToWatchlist;
+  String get watchlistMessage => state.watchlistMessage;
 
   Future<void> fetchMovieDetail(int id) async {
-    _movieState = RequestState.loading;
-    emit(state + 1);
+    emit(
+      state.copyWith(
+        movieState: RequestState.loading,
+        recommendationState: RequestState.loading,
+        message: '',
+      ),
+    );
     final detailResult = await getMovieDetail.execute(id);
     final recommendationResult = await getMovieRecommendations.execute(id);
+
     detailResult.fold(
-      (failure) {
-        _movieState = RequestState.error;
-        _message = failure.message;
-        emit(state + 1);
-      },
+      (failure) => emit(
+        state.copyWith(
+          movieState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
       (movie) {
-        _recommendationState = RequestState.loading;
-        _movie = movie;
-        emit(state + 1);
-        recommendationResult.fold(
-          (failure) {
-            _recommendationState = RequestState.error;
-            _message = failure.message;
-          },
-          (movies) {
-            _recommendationState = RequestState.loaded;
-            _movieRecommendations = movies;
-          },
-        );
-        _movieState = RequestState.loaded;
-        emit(state + 1);
+        emit(state.copyWith(movieState: RequestState.loaded, movie: movie));
       },
+    );
+    recommendationResult.fold(
+      (failure) => emit(
+        state.copyWith(
+          recommendationState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (movies) => emit(
+        state.copyWith(
+          recommendationState: RequestState.loaded,
+          movieRecommendations: movies,
+        ),
+      ),
     );
   }
 
-  String _watchlistMessage = '';
-  String get watchlistMessage => _watchlistMessage;
-
   Future<void> addWatchlist(MovieDetail movie) async {
     final result = await saveWatchlist.execute(movie);
-
-    await result.fold(
-      (failure) async {
-        _watchlistMessage = failure.message;
-      },
-      (successMessage) async {
-        _watchlistMessage = successMessage;
-      },
+    result.fold(
+      (failure) => emit(state.copyWith(watchlistMessage: failure.message)),
+      (message) => emit(state.copyWith(watchlistMessage: message)),
     );
-
     await loadWatchlistStatus(movie.id);
   }
 
   Future<void> removeFromWatchlist(MovieDetail movie) async {
     final result = await removeWatchlist.execute(movie);
-
-    await result.fold(
-      (failure) async {
-        _watchlistMessage = failure.message;
-      },
-      (successMessage) async {
-        _watchlistMessage = successMessage;
-      },
+    result.fold(
+      (failure) => emit(state.copyWith(watchlistMessage: failure.message)),
+      (message) => emit(state.copyWith(watchlistMessage: message)),
     );
-
     await loadWatchlistStatus(movie.id);
   }
 
   Future<void> loadWatchlistStatus(int id) async {
-    final result = await getWatchListStatus.execute(id);
-    _isAddedtoWatchlist = result;
-    emit(state + 1);
+    final isAdded = await getWatchListStatus.execute(id);
+    emit(state.copyWith(isAddedToWatchlist: isAdded));
   }
 }

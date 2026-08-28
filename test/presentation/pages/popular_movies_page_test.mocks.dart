@@ -3,17 +3,17 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i7;
-import 'dart:ui' as _i9;
+import 'dart:async' as _i8;
 
-import 'package:ditonton/common/state_enum.dart' as _i4;
-import 'package:ditonton/domain/entities/movie.dart' as _i5;
+import 'package:ditonton/common/state_enum.dart' as _i5;
+import 'package:ditonton/domain/entities/movie.dart' as _i6;
 import 'package:ditonton/domain/usecases/get_popular_movies.dart' as _i2;
 import 'package:ditonton/presentation/provider/popular_movies_notifier.dart'
-    as _i3;
-import 'package:flutter_bloc/flutter_bloc.dart' as _i8;
+    as _i4;
+import 'package:ditonton/presentation/provider/provider_states.dart' as _i3;
+import 'package:flutter_bloc/flutter_bloc.dart' as _i9;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i6;
+import 'package:mockito/src/dummies.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -34,11 +34,17 @@ class _FakeGetPopularMovies_0 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
+class _FakeMovieCollectionState_1 extends _i1.SmartFake
+    implements _i3.MovieCollectionState {
+  _FakeMovieCollectionState_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [PopularMoviesNotifier].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPopularMoviesNotifier extends _i1.Mock
-    implements _i3.PopularMoviesNotifier {
+    implements _i4.PopularMoviesNotifier {
   MockPopularMoviesNotifier() {
     _i1.throwOnMissingStub(this);
   }
@@ -55,26 +61,26 @@ class MockPopularMoviesNotifier extends _i1.Mock
           as _i2.GetPopularMovies);
 
   @override
-  _i4.RequestState get requestState =>
+  _i5.RequestState get requestState =>
       (super.noSuchMethod(
             Invocation.getter(#requestState),
-            returnValue: _i4.RequestState.empty,
+            returnValue: _i5.RequestState.empty,
           )
-          as _i4.RequestState);
+          as _i5.RequestState);
 
   @override
-  List<_i5.Movie> get movies =>
+  List<_i6.Movie> get movies =>
       (super.noSuchMethod(
             Invocation.getter(#movies),
-            returnValue: <_i5.Movie>[],
+            returnValue: <_i6.Movie>[],
           )
-          as List<_i5.Movie>);
+          as List<_i6.Movie>);
 
   @override
   String get message =>
       (super.noSuchMethod(
             Invocation.getter(#message),
-            returnValue: _i6.dummyValue<String>(
+            returnValue: _i7.dummyValue<String>(
               this,
               Invocation.getter(#message),
             ),
@@ -82,16 +88,23 @@ class MockPopularMoviesNotifier extends _i1.Mock
           as String);
 
   @override
-  int get state =>
-      (super.noSuchMethod(Invocation.getter(#state), returnValue: 0) as int);
+  _i3.MovieCollectionState get state =>
+      (super.noSuchMethod(
+            Invocation.getter(#state),
+            returnValue: _FakeMovieCollectionState_1(
+              this,
+              Invocation.getter(#state),
+            ),
+          )
+          as _i3.MovieCollectionState);
 
   @override
-  _i7.Stream<int> get stream =>
+  _i8.Stream<_i3.MovieCollectionState> get stream =>
       (super.noSuchMethod(
             Invocation.getter(#stream),
-            returnValue: _i7.Stream<int>.empty(),
+            returnValue: _i8.Stream<_i3.MovieCollectionState>.empty(),
           )
-          as _i7.Stream<int>);
+          as _i8.Stream<_i3.MovieCollectionState>);
 
   @override
   bool get isClosed =>
@@ -99,25 +112,26 @@ class MockPopularMoviesNotifier extends _i1.Mock
           as bool);
 
   @override
-  _i7.Future<void> fetchPopularMovies() =>
+  _i8.Future<void> fetchPopularMovies() =>
       (super.noSuchMethod(
             Invocation.method(#fetchPopularMovies, []),
-            returnValue: _i7.Future<void>.value(),
-            returnValueForMissingStub: _i7.Future<void>.value(),
+            returnValue: _i8.Future<void>.value(),
+            returnValueForMissingStub: _i8.Future<void>.value(),
           )
-          as _i7.Future<void>);
+          as _i8.Future<void>);
 
   @override
-  void emit(int? state) => super.noSuchMethod(
+  void emit(_i3.MovieCollectionState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onChange(_i8.Change<int>? change) => super.noSuchMethod(
-    Invocation.method(#onChange, [change]),
-    returnValueForMissingStub: null,
-  );
+  void onChange(_i9.Change<_i3.MovieCollectionState>? change) =>
+      super.noSuchMethod(
+        Invocation.method(#onChange, [change]),
+        returnValueForMissingStub: null,
+      );
 
   @override
   void addError(Object? error, [StackTrace? stackTrace]) => super.noSuchMethod(
@@ -132,23 +146,11 @@ class MockPopularMoviesNotifier extends _i1.Mock
   );
 
   @override
-  _i7.Future<void> close() =>
+  _i8.Future<void> close() =>
       (super.noSuchMethod(
             Invocation.method(#close, []),
-            returnValue: _i7.Future<void>.value(),
-            returnValueForMissingStub: _i7.Future<void>.value(),
+            returnValue: _i8.Future<void>.value(),
+            returnValueForMissingStub: _i8.Future<void>.value(),
           )
-          as _i7.Future<void>);
-
-  @override
-  void addListener(_i9.VoidCallback? listener) => super.noSuchMethod(
-    Invocation.method(#addListener, [listener]),
-    returnValueForMissingStub: null,
-  );
-
-  @override
-  void removeListener(_i9.VoidCallback? listener) => super.noSuchMethod(
-    Invocation.method(#removeListener, [listener]),
-    returnValueForMissingStub: null,
-  );
+          as _i8.Future<void>);
 }

@@ -21,8 +21,8 @@ class TVSeriesCard extends StatelessWidget {
     final image = CachedNetworkImage(
       imageUrl: '$baseImageUrl${tvSeries.posterPath ?? ''}',
       fit: BoxFit.cover,
-      placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
-      errorWidget: (_, __, ___) => const Center(child: Icon(Icons.tv_off)),
+      placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
+      errorWidget: (_, _, _) => const Center(child: Icon(Icons.tv_off)),
     );
     return InkWell(
       onTap: () async {

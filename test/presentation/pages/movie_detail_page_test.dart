@@ -2,6 +2,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/presentation/pages/movie_detail_page.dart';
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,8 +18,10 @@ void main() {
 
   setUp(() {
     mockNotifier = MockMovieDetailNotifier();
-    when(mockNotifier.state).thenReturn(0);
-    when(mockNotifier.stream).thenAnswer((_) => const Stream<int>.empty());
+    when(mockNotifier.state).thenReturn(const MovieDetailState());
+    when(
+      mockNotifier.stream,
+    ).thenAnswer((_) => const Stream<MovieDetailState>.empty());
   });
 
   Widget makeTestableWidget(Widget body) {
@@ -31,11 +34,14 @@ void main() {
   testWidgets(
     'Watchlist button should display add icon when movie not added to watchlist',
     (WidgetTester tester) async {
-      when(mockNotifier.movieState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movie).thenReturn(testMovieDetail);
-      when(mockNotifier.recommendationState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movieRecommendations).thenReturn(<Movie>[]);
-      when(mockNotifier.isAddedToWatchlist).thenReturn(false);
+      when(mockNotifier.state).thenReturn(
+        MovieDetailState(
+          movieState: RequestState.loaded,
+          movie: testMovieDetail,
+          recommendationState: RequestState.loaded,
+          movieRecommendations: <Movie>[],
+        ),
+      );
 
       final watchlistButtonIcon = find.byIcon(Icons.add);
 
@@ -48,11 +54,15 @@ void main() {
   testWidgets(
     'Watchlist button should dispay check icon when movie is added to wathclist',
     (WidgetTester tester) async {
-      when(mockNotifier.movieState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movie).thenReturn(testMovieDetail);
-      when(mockNotifier.recommendationState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movieRecommendations).thenReturn(<Movie>[]);
-      when(mockNotifier.isAddedToWatchlist).thenReturn(true);
+      when(mockNotifier.state).thenReturn(
+        MovieDetailState(
+          movieState: RequestState.loaded,
+          movie: testMovieDetail,
+          recommendationState: RequestState.loaded,
+          movieRecommendations: <Movie>[],
+          isAddedToWatchlist: true,
+        ),
+      );
 
       final watchlistButtonIcon = find.byIcon(Icons.check);
 
@@ -65,12 +75,15 @@ void main() {
   testWidgets(
     'Watchlist button should display Snackbar when added to watchlist',
     (WidgetTester tester) async {
-      when(mockNotifier.movieState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movie).thenReturn(testMovieDetail);
-      when(mockNotifier.recommendationState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movieRecommendations).thenReturn(<Movie>[]);
-      when(mockNotifier.isAddedToWatchlist).thenReturn(false);
-      when(mockNotifier.watchlistMessage).thenReturn('Added to Watchlist');
+      when(mockNotifier.state).thenReturn(
+        MovieDetailState(
+          movieState: RequestState.loaded,
+          movie: testMovieDetail,
+          recommendationState: RequestState.loaded,
+          movieRecommendations: <Movie>[],
+          watchlistMessage: 'Added to Watchlist',
+        ),
+      );
 
       final watchlistButton = find.byType(ElevatedButton);
 
@@ -89,12 +102,15 @@ void main() {
   testWidgets(
     'Watchlist button should display AlertDialog when add to watchlist failed',
     (WidgetTester tester) async {
-      when(mockNotifier.movieState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movie).thenReturn(testMovieDetail);
-      when(mockNotifier.recommendationState).thenReturn(RequestState.loaded);
-      when(mockNotifier.movieRecommendations).thenReturn(<Movie>[]);
-      when(mockNotifier.isAddedToWatchlist).thenReturn(false);
-      when(mockNotifier.watchlistMessage).thenReturn('Failed');
+      when(mockNotifier.state).thenReturn(
+        MovieDetailState(
+          movieState: RequestState.loaded,
+          movie: testMovieDetail,
+          recommendationState: RequestState.loaded,
+          movieRecommendations: <Movie>[],
+          watchlistMessage: 'Failed',
+        ),
+      );
 
       final watchlistButton = find.byType(ElevatedButton);
 

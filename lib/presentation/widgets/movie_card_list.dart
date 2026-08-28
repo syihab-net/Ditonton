@@ -57,9 +57,10 @@ class MovieCard extends StatelessWidget {
                 child: CachedNetworkImage(
                   imageUrl: '$baseImageUrl${movie.posterPath}',
                   width: 80,
-                  placeholder: (context, url) =>
-                      Center(child: CircularProgressIndicator()),
-                  errorWidget: (context, url, error) => Icon(Icons.error),
+                  placeholder: (_, _) {
+                    return const Center(child: CircularProgressIndicator());
+                  },
+                  errorWidget: (_, _, _) => const Icon(Icons.error),
                 ),
               ),
             ),

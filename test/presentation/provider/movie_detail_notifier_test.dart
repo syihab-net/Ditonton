@@ -29,25 +29,20 @@ void main() {
   late MockGetWatchListStatus mockGetWatchlistStatus;
   late MockSaveWatchlist mockSaveWatchlist;
   late MockRemoveWatchlist mockRemoveWatchlist;
-  late int listenerCallCount;
 
   setUp(() {
-    listenerCallCount = 0;
     mockGetMovieDetail = MockGetMovieDetail();
     mockGetMovieRecommendations = MockGetMovieRecommendations();
     mockGetWatchlistStatus = MockGetWatchListStatus();
     mockSaveWatchlist = MockSaveWatchlist();
     mockRemoveWatchlist = MockRemoveWatchlist();
-    provider =
-        MovieDetailNotifier(
-          getMovieDetail: mockGetMovieDetail,
-          getMovieRecommendations: mockGetMovieRecommendations,
-          getWatchListStatus: mockGetWatchlistStatus,
-          saveWatchlist: mockSaveWatchlist,
-          removeWatchlist: mockRemoveWatchlist,
-        )..addListener(() {
-          listenerCallCount += 1;
-        });
+    provider = MovieDetailNotifier(
+      getMovieDetail: mockGetMovieDetail,
+      getMovieRecommendations: mockGetMovieRecommendations,
+      getWatchListStatus: mockGetWatchlistStatus,
+      saveWatchlist: mockSaveWatchlist,
+      removeWatchlist: mockRemoveWatchlist,
+    );
   });
 
   final tId = 1;
@@ -96,7 +91,6 @@ void main() {
       provider.fetchMovieDetail(tId);
       // assert
       expect(provider.movieState, RequestState.loading);
-      expect(listenerCallCount, 1);
     });
 
     test('should change movie when data is gotten successfully', () async {
@@ -107,7 +101,6 @@ void main() {
       // assert
       expect(provider.movieState, RequestState.loaded);
       expect(provider.movie, testMovieDetail);
-      expect(listenerCallCount, 3);
     });
 
     test(
@@ -216,7 +209,6 @@ void main() {
       verify(mockGetWatchlistStatus.execute(testMovieDetail.id));
       expect(provider.isAddedToWatchlist, true);
       expect(provider.watchlistMessage, 'Added to Watchlist');
-      expect(listenerCallCount, 1);
     });
 
     test('should update watchlist message when add watchlist failed', () async {
@@ -231,7 +223,6 @@ void main() {
       await provider.addWatchlist(testMovieDetail);
       // assert
       expect(provider.watchlistMessage, 'Failed');
-      expect(listenerCallCount, 1);
     });
   });
 
@@ -249,7 +240,6 @@ void main() {
       // assert
       expect(provider.movieState, RequestState.error);
       expect(provider.message, 'Server Failure');
-      expect(listenerCallCount, 2);
     });
   });
 }

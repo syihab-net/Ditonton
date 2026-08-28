@@ -3,81 +3,77 @@ import 'package:ditonton/domain/entities/tv_season.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/entities/tv_series_detail.dart';
 import 'package:ditonton/domain/usecases/tv_series_usecases.dart';
-import 'package:ditonton/presentation/provider/listener_compat_cubit.dart';
+import 'package:ditonton/presentation/provider/provider_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class TVSeriesListNotifier extends Cubit<int> with ListenerCompatCubit {
+class TVSeriesListNotifier extends Cubit<TVSeriesListState> {
   TVSeriesListNotifier({
     required this.getOnAirTVSeries,
     required this.getPopularTVSeries,
     required this.getTopRatedTVSeries,
-  }) : super(0);
+  }) : super(const TVSeriesListState());
 
   final GetOnAirTVSeries getOnAirTVSeries;
   final GetPopularTVSeries getPopularTVSeries;
   final GetTopRatedTVSeries getTopRatedTVSeries;
-
-  RequestState onAirState = RequestState.empty;
-  RequestState popularState = RequestState.empty;
-  RequestState topRatedState = RequestState.empty;
-  List<TVSeries> onAir = const [];
-  List<TVSeries> popular = const [];
-  List<TVSeries> topRated = const [];
-  String message = '';
+  RequestState get onAirState => state.onAirState;
+  RequestState get popularState => state.popularState;
+  RequestState get topRatedState => state.topRatedState;
+  List<TVSeries> get onAir => state.onAir;
+  List<TVSeries> get popular => state.popular;
+  List<TVSeries> get topRated => state.topRated;
+  String get message => state.message;
 
   Future<void> fetchOnAirTVSeries() async {
-    onAirState = RequestState.loading;
-    emit(state + 1);
+    emit(state.copyWith(onAirState: RequestState.loading, message: ''));
     final result = await getOnAirTVSeries.execute();
     result.fold(
-      (failure) {
-        message = failure.message;
-        onAirState = RequestState.error;
-      },
+      (failure) => emit(
+        state.copyWith(
+          onAirState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
       (items) {
-        onAir = items;
-        onAirState = RequestState.loaded;
+        emit(state.copyWith(onAirState: RequestState.loaded, onAir: items));
       },
     );
-    emit(state + 1);
   }
 
   Future<void> fetchPopularTVSeries() async {
-    popularState = RequestState.loading;
-    emit(state + 1);
+    emit(state.copyWith(popularState: RequestState.loading, message: ''));
     final result = await getPopularTVSeries.execute();
     result.fold(
-      (failure) {
-        message = failure.message;
-        popularState = RequestState.error;
-      },
-      (items) {
-        popular = items;
-        popularState = RequestState.loaded;
-      },
+      (failure) => emit(
+        state.copyWith(
+          popularState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(popularState: RequestState.loaded, popular: items),
+      ),
     );
-    emit(state + 1);
   }
 
   Future<void> fetchTopRatedTVSeries() async {
-    topRatedState = RequestState.loading;
-    emit(state + 1);
+    emit(state.copyWith(topRatedState: RequestState.loading, message: ''));
     final result = await getTopRatedTVSeries.execute();
     result.fold(
-      (failure) {
-        message = failure.message;
-        topRatedState = RequestState.error;
-      },
-      (items) {
-        topRated = items;
-        topRatedState = RequestState.loaded;
-      },
+      (failure) => emit(
+        state.copyWith(
+          topRatedState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(topRatedState: RequestState.loaded, topRated: items),
+      ),
     );
-    emit(state + 1);
   }
 }
 
-class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
+class TVSeriesDetailNotifier extends Cubit<TVSeriesDetailState> {
   TVSeriesDetailNotifier({
     required this.getDetail,
     required this.getRecommendations,
@@ -85,7 +81,7 @@ class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
     required this.getWatchlistStatus,
     required this.saveWatchlist,
     required this.removeWatchlist,
-  }) : super(0);
+  }) : super(const TVSeriesDetailState());
 
   static const watchlistAddSuccessMessage = 'Added to Watchlist';
   static const watchlistRemoveSuccessMessage = 'Removed from Watchlist';
@@ -96,48 +92,54 @@ class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
   final GetTVSeriesWatchlistStatus getWatchlistStatus;
   final SaveTVSeriesWatchlist saveWatchlist;
   final RemoveTVSeriesWatchlist removeWatchlist;
-
-  RequestState detailState = RequestState.empty;
-  RequestState recommendationState = RequestState.empty;
-  RequestState seasonState = RequestState.empty;
-  TVSeriesDetail? tvSeries;
-  TVSeason? selectedSeason;
-  List<TVSeries> recommendations = const [];
-  bool isAddedToWatchlist = false;
-  String message = '';
-  String watchlistMessage = '';
+  RequestState get detailState => state.detailState;
+  RequestState get recommendationState => state.recommendationState;
+  RequestState get seasonState => state.seasonState;
+  TVSeriesDetail? get tvSeries => state.tvSeries;
+  TVSeason? get selectedSeason => state.selectedSeason;
+  List<TVSeries> get recommendations => state.recommendations;
+  bool get isAddedToWatchlist => state.isAddedToWatchlist;
+  String get message => state.message;
+  String get watchlistMessage => state.watchlistMessage;
 
   Future<void> fetchTVSeriesDetail(int id) async {
-    detailState = RequestState.loading;
-    recommendationState = RequestState.loading;
-    emit(state + 1);
-
+    emit(
+      state.copyWith(
+        detailState: RequestState.loading,
+        recommendationState: RequestState.loading,
+        message: '',
+      ),
+    );
     final detailResult = await getDetail.execute(id);
     final recommendationResult = await getRecommendations.execute(id);
 
     detailResult.fold(
-      (failure) {
-        message = failure.message;
-        detailState = RequestState.error;
-      },
-      (detail) {
-        tvSeries = detail;
-        detailState = RequestState.loaded;
-      },
+      (failure) => emit(
+        state.copyWith(
+          detailState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (detail) => emit(
+        state.copyWith(detailState: RequestState.loaded, tvSeries: detail),
+      ),
     );
     recommendationResult.fold(
-      (failure) {
-        message = failure.message;
-        recommendationState = RequestState.error;
-      },
-      (items) {
-        recommendations = items;
-        recommendationState = RequestState.loaded;
-      },
+      (failure) => emit(
+        state.copyWith(
+          recommendationState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (items) => emit(
+        state.copyWith(
+          recommendationState: RequestState.loaded,
+          recommendations: items,
+        ),
+      ),
     );
-    emit(state + 1);
 
-    final seasons = tvSeries?.seasons.where(
+    final seasons = state.tvSeries?.seasons.where(
       (season) => season.seasonNumber > 0,
     );
     if (seasons != null && seasons.isNotEmpty) {
@@ -145,33 +147,35 @@ class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
     }
   }
 
-  Future<void> fetchSeason(int tvSeriesId, int seasonNumber) async {
-    seasonState = RequestState.loading;
-    emit(state + 1);
-    final result = await getSeasonDetail.execute(tvSeriesId, seasonNumber);
+  Future<void> fetchSeason(int tvSeriesID, int seasonNumber) async {
+    emit(state.copyWith(seasonState: RequestState.loading, message: ''));
+    final result = await getSeasonDetail.execute(tvSeriesID, seasonNumber);
     result.fold(
-      (failure) {
-        message = failure.message;
-        seasonState = RequestState.error;
-      },
-      (season) {
-        selectedSeason = season;
-        seasonState = RequestState.loaded;
-      },
+      (failure) => emit(
+        state.copyWith(
+          seasonState: RequestState.error,
+          message: failure.message,
+        ),
+      ),
+      (season) => emit(
+        state.copyWith(
+          seasonState: RequestState.loaded,
+          selectedSeason: season,
+        ),
+      ),
     );
-    emit(state + 1);
   }
 
   Future<void> loadWatchlistStatus(int id) async {
-    isAddedToWatchlist = await getWatchlistStatus.execute(id);
-    emit(state + 1);
+    final isAdded = await getWatchlistStatus.execute(id);
+    emit(state.copyWith(isAddedToWatchlist: isAdded));
   }
 
   Future<void> addWatchlist(TVSeriesDetail item) async {
     final result = await saveWatchlist.execute(item);
     result.fold(
-      (failure) => watchlistMessage = failure.message,
-      (message) => watchlistMessage = message,
+      (failure) => emit(state.copyWith(watchlistMessage: failure.message)),
+      (message) => emit(state.copyWith(watchlistMessage: message)),
     );
     await loadWatchlistStatus(item.id);
   }
@@ -179,67 +183,59 @@ class TVSeriesDetailNotifier extends Cubit<int> with ListenerCompatCubit {
   Future<void> removeFromWatchlist(TVSeriesDetail item) async {
     final result = await removeWatchlist.execute(item);
     result.fold(
-      (failure) => watchlistMessage = failure.message,
-      (message) => watchlistMessage = message,
+      (failure) => emit(state.copyWith(watchlistMessage: failure.message)),
+      (message) => emit(state.copyWith(watchlistMessage: message)),
     );
     await loadWatchlistStatus(item.id);
   }
 }
 
-class TVSeriesSearchNotifier extends Cubit<int> with ListenerCompatCubit {
-  TVSeriesSearchNotifier(this.searchTVSeries) : super(0);
-  final SearchTVSeries searchTVSeries;
+class TVSeriesSearchNotifier extends Cubit<TVSeriesCollectionState> {
+  TVSeriesSearchNotifier(this.searchTVSeries)
+    : super(const TVSeriesCollectionState());
 
-  RequestState requestState = RequestState.empty;
-  List<TVSeries> searchResult = const [];
-  String message = '';
+  final SearchTVSeries searchTVSeries;
+  RequestState get requestState => state.status;
+  List<TVSeries> get searchResult => state.items;
+  String get message => state.message;
 
   Future<void> fetchTVSeriesSearch(String query) async {
     if (query.trim().isEmpty) {
-      searchResult = const [];
-      requestState = RequestState.empty;
-      emit(state + 1);
+      emit(const TVSeriesCollectionState());
       return;
     }
-    requestState = RequestState.loading;
-    emit(state + 1);
+    emit(state.copyWith(status: RequestState.loading, message: ''));
     final result = await searchTVSeries.execute(query.trim());
     result.fold(
-      (failure) {
-        message = failure.message;
-        requestState = RequestState.error;
-      },
+      (failure) => emit(
+        state.copyWith(status: RequestState.error, message: failure.message),
+      ),
       (items) {
-        searchResult = items;
-        requestState = RequestState.loaded;
+        emit(state.copyWith(status: RequestState.loaded, items: items));
       },
     );
-    emit(state + 1);
   }
 }
 
-class WatchlistTVSeriesNotifier extends Cubit<int> with ListenerCompatCubit {
-  WatchlistTVSeriesNotifier(this.getWatchlistTVSeries) : super(0);
-  final GetWatchlistTVSeries getWatchlistTVSeries;
+class WatchlistTVSeriesNotifier extends Cubit<TVSeriesCollectionState> {
+  WatchlistTVSeriesNotifier(this.getWatchlistTVSeries)
+    : super(const TVSeriesCollectionState());
 
-  RequestState requestState = RequestState.empty;
-  List<TVSeries> watchlist = const [];
-  String message = '';
+  final GetWatchlistTVSeries getWatchlistTVSeries;
+  RequestState get requestState => state.status;
+  List<TVSeries> get watchlist => state.items;
+  String get message => state.message;
 
   Future<void> fetchWatchlistTVSeries() async {
-    requestState = RequestState.loading;
-    emit(state + 1);
+    emit(state.copyWith(status: RequestState.loading, message: ''));
     final result = await getWatchlistTVSeries.execute();
     result.fold(
-      (failure) {
-        message = failure.message;
-        requestState = RequestState.error;
-      },
+      (failure) => emit(
+        state.copyWith(status: RequestState.error, message: failure.message),
+      ),
       (items) {
-        watchlist = items;
-        requestState = RequestState.loaded;
+        emit(state.copyWith(status: RequestState.loaded, items: items));
       },
     );
-    emit(state + 1);
   }
 }
